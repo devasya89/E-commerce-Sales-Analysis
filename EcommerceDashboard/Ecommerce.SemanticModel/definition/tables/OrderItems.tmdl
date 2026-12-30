@@ -1,0 +1,55 @@
+table OrderItems
+	lineageTag: 5868dac5-e9be-4f80-840a-d700f2e80331
+
+	column order_item_id
+		dataType: string
+		lineageTag: 06fe5ad8-b4cd-4ad4-8b46-3e37a317cd04
+		summarizeBy: none
+		sourceColumn: order_item_id
+
+	column order_id
+		dataType: string
+		lineageTag: bf624fca-dea2-4a21-b4ca-401efe8f5d76
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column product_id
+		dataType: string
+		lineageTag: 18e726a1-9722-4798-b7c6-7a9d7ccdb682
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column quantity
+		dataType: int64
+		lineageTag: 4441c94f-75df-42df-ba98-6eea9bc3cf6a
+		summarizeBy: none
+		sourceColumn: quantity
+
+	column unit_price
+		dataType: double
+		lineageTag: df437dab-5e3f-4608-b62b-a694ae7a2343
+		summarizeBy: none
+		sourceColumn: unit_price
+
+	column discount_amount
+		dataType: double
+		lineageTag: 70e788b0-c150-4609-a337-48612e259dcc
+		summarizeBy: none
+		sourceColumn: discount_amount
+
+	column line_total
+		dataType: double
+		lineageTag: 600a0549-9ac3-417f-86fc-7a694b09bca3
+		summarizeBy: none
+		sourceColumn: line_total
+
+	partition OrderItems = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "order_items.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Head = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Typed = Table.TransformColumnTypes(Head, {{"order_item_id", type text}, {"order_id", type text}, {"product_id", type text}, {"quantity", Int64.Type}, {"unit_price", type number}, {"discount_amount", type number}, {"line_total", type number}}, "en-US")
+				in
+					Typed
+

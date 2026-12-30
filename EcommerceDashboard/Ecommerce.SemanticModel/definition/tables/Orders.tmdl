@@ -1,0 +1,71 @@
+table Orders
+	lineageTag: e4558a3d-43c3-4296-bf33-9d5128b21543
+
+	column order_id
+		dataType: string
+		lineageTag: 880fa403-5b3d-413e-9806-50b3370dd29c
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column customer_id
+		dataType: string
+		lineageTag: bd3bbc82-6aea-4115-bc97-bd9d46f24da2
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column ordered_at
+		dataType: dateTime
+		formatString: dd-MMM-yyyy
+		lineageTag: 5567ed34-5d5b-4e84-bdd7-01b8191f4897
+		summarizeBy: none
+		sourceColumn: ordered_at
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column order_status
+		dataType: string
+		lineageTag: 94d10762-0a51-40fa-99d2-3f614951c53b
+		summarizeBy: none
+		sourceColumn: order_status
+
+	column currency
+		dataType: string
+		lineageTag: d343ade2-8368-4183-aeed-e9b3aabeb611
+		summarizeBy: none
+		sourceColumn: currency
+
+	column subtotal
+		dataType: double
+		lineageTag: 92266759-40b4-48e5-b189-8585151b6110
+		summarizeBy: none
+		sourceColumn: subtotal
+
+	column tax_amount
+		dataType: double
+		lineageTag: 29e9ddd6-268b-42eb-ace5-de067b693215
+		summarizeBy: none
+		sourceColumn: tax_amount
+
+	column shipping_amount
+		dataType: double
+		lineageTag: 92a0f0d5-2117-420e-a4a7-44f7351dea98
+		summarizeBy: none
+		sourceColumn: shipping_amount
+
+	column order_total
+		dataType: double
+		lineageTag: c9f896ce-1848-47b9-bb2a-14d477495c3b
+		summarizeBy: none
+		sourceColumn: order_total
+
+	partition Orders = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "orders.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Head = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Trim = Table.TransformColumns(Head, {{"ordered_at", each Text.Start(_, 10), type text}}),
+					Typed = Table.TransformColumnTypes(Trim, {{"order_id", type text}, {"customer_id", type text}, {"ordered_at", type date}, {"order_status", type text}, {"currency", type text}, {"subtotal", type number}, {"tax_amount", type number}, {"shipping_amount", type number}, {"order_total", type number}}, "en-US")
+				in
+					Typed
+

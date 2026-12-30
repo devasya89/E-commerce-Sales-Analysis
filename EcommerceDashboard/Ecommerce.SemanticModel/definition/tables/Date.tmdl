@@ -1,0 +1,36 @@
+table Date
+	lineageTag: 5e98344e-f717-4c93-916e-0ca80a14efcf
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd-MMM-yyyy
+		lineageTag: d895abf5-a8b2-4186-9ff7-9aad837d2cd4
+		summarizeBy: none
+		sourceColumn: [Date]
+
+	column Year
+		dataType: int64
+		lineageTag: 9bd9f2c1-6daa-4698-b8b8-388f4f4f707e
+		summarizeBy: none
+		sourceColumn: [Year]
+
+	column MonthKey
+		dataType: int64
+		isHidden
+		lineageTag: 58e77ae7-bfe3-4818-b5d0-3b2d4fc0e100
+		summarizeBy: none
+		sourceColumn: [MonthKey]
+
+	column Month
+		dataType: string
+		lineageTag: a4f51e34-309b-46b4-aa8b-fd430d3490dc
+		summarizeBy: none
+		sourceColumn: [Month]
+		sortByColumn: MonthKey
+
+	partition Date = calculated
+		mode: import
+		source = ADDCOLUMNS(CALENDAR(DATE(2023,1,1), DATE(2025,12,31)), "Year", YEAR([Date]), "MonthKey", YEAR([Date])*100+MONTH([Date]), "Month", FORMAT([Date], "MMM yy"))
+

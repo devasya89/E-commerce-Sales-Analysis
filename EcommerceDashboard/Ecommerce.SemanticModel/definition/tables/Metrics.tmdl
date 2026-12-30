@@ -1,0 +1,74 @@
+table Metrics
+	lineageTag: 7cb38851-e817-41ac-aa02-c61a984c58c9
+
+	measure 'Gross Sales' = CALCULATE(SUM(OrderItems[line_total]), Orders[order_status] <> "cancelled")
+		formatString: \$#,0
+		lineageTag: 6bf455a4-a0bc-4c4c-a7b0-970b5994a730
+
+	measure 'Refund Amount' = SUMX(Refunds, Refunds[amount] * DIVIDE(RELATED(Orders[subtotal]), RELATED(Orders[order_total])))
+		formatString: \$#,0
+		lineageTag: a4b34934-6beb-476c-b479-c560da329b85
+
+	measure 'Net Sales' = [Gross Sales] - [Refund Amount]
+		formatString: \$#,0
+		lineageTag: f8ab65de-30d3-4215-a485-261bf8457132
+
+	measure COGS = CALCULATE(SUMX(OrderItems, OrderItems[quantity] * RELATED(Products[unit_cost])), Orders[order_status] <> "cancelled")
+		formatString: \$#,0
+		lineageTag: a93c1c30-183f-4934-aed1-1662def4efa8
+
+	measure 'Gross Profit' = [Gross Sales] - [COGS]
+		formatString: \$#,0
+		lineageTag: fabe13dd-28c2-4c8a-80da-40d95828df33
+
+	measure 'Margin %' = DIVIDE([Gross Profit], [Gross Sales])
+		formatString: 0.0%
+		lineageTag: e8513850-871e-416d-bef7-2be92acda8c1
+
+	measure 'Total Orders' = CALCULATE(COUNTROWS(Orders), Orders[order_status] <> "cancelled")
+		formatString: #,0
+		lineageTag: 93f6759c-c0b1-4e4a-9b1e-0ec09669994b
+
+	measure 'Avg Order Value' = DIVIDE([Gross Sales], [Total Orders])
+		formatString: \$#,0
+		lineageTag: 60a5f16a-3278-4422-84c9-2225e321ee19
+
+	measure 'Units Sold' = CALCULATE(SUM(OrderItems[quantity]), Orders[order_status] <> "cancelled")
+		formatString: #,0
+		lineageTag: ce2db19c-e359-4111-9cfa-a3f1343a10ce
+
+	measure 'Active Customers' = CALCULATE(DISTINCTCOUNT(Orders[customer_id]), Orders[order_status] <> "cancelled")
+		formatString: #,0
+		lineageTag: 50c7d4ec-7fdf-430e-bc10-3b5fae769842
+
+	measure 'Sales per Customer' = DIVIDE([Gross Sales], [Active Customers])
+		formatString: \$#,0
+		lineageTag: b6b2dee2-9bd5-4e39-bbb9-1fc3327ff64f
+
+	measure 'Refund Rate %' = DIVIDE([Refund Amount], [Gross Sales])
+		formatString: 0.0%
+		lineageTag: 7b1e969d-6b41-4885-a6c1-6c1024b92f88
+
+	measure 'Refund Count' = COUNTROWS(Refunds)
+		formatString: #,0
+		lineageTag: 053ece9c-a370-43ea-b255-fa406847bb6c
+
+	measure 'Payment Attempts' = COUNTROWS(Payments)
+		formatString: #,0
+		lineageTag: 22cdbc08-1df4-4eb7-8b75-d9fc7554f3d5
+
+	measure 'Payment Failure %' = DIVIDE(CALCULATE(COUNTROWS(Payments), Payments[payment_status] = "failed"), [Payment Attempts])
+		formatString: 0.0%
+		lineageTag: 091216d5-7310-4cba-ba14-02b79e07f77d
+
+	column Dummy
+		dataType: int64
+		isHidden
+		lineageTag: 5c275c6e-cf03-44fe-8ce0-8da582e0d6e3
+		summarizeBy: none
+		sourceColumn: [Dummy]
+
+	partition Metrics = calculated
+		mode: import
+		source = ROW("Dummy", 1)
+

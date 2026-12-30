@@ -1,0 +1,52 @@
+table Customers
+	lineageTag: 6da38875-67d8-40ef-9666-3f5b433d4892
+
+	column customer_id
+		dataType: string
+		lineageTag: 8037de74-3fbf-470a-bfd1-fe54b40abdab
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column created_at
+		dataType: dateTime
+		formatString: dd-MMM-yyyy
+		lineageTag: 96e33165-87ad-4bfd-a52d-0fa1092b1bc9
+		summarizeBy: none
+		sourceColumn: created_at
+
+		variation Variation
+			isDefault
+			relationship: c83b403c-4804-4325-9bbd-af1601cf68bf
+			defaultHierarchy: LocalDateTable_b495ccd5-6b67-4701-91e1-48cc17e7bf78.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column country_code
+		dataType: string
+		lineageTag: e6f5bd6a-94fc-406f-be03-bcc8833b7eae
+		summarizeBy: none
+		sourceColumn: country_code
+
+	column acquisition_channel
+		dataType: string
+		lineageTag: 24735cfb-c7f1-42bb-b255-8ecfde90d99b
+		summarizeBy: none
+		sourceColumn: acquisition_channel
+
+	column customer_segment
+		dataType: string
+		lineageTag: 6d1d43a9-50be-4af1-bb1f-4bce9945cb62
+		summarizeBy: none
+		sourceColumn: customer_segment
+
+	partition Customers = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "customers.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Head = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Trim = Table.TransformColumns(Head, {{"created_at", each Text.Start(_, 10), type text}}),
+					Typed = Table.TransformColumnTypes(Trim, {{"customer_id", type text}, {"created_at", type date}, {"country_code", type text}, {"acquisition_channel", type text}, {"customer_segment", type text}}, "en-US")
+				in
+					Typed
+

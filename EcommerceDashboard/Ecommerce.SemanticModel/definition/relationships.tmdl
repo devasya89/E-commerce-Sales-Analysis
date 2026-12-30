@@ -1,0 +1,39 @@
+relationship r0
+	fromColumn: Orders.customer_id
+	toColumn: Customers.customer_id
+
+relationship r1
+	fromColumn: OrderItems.order_id
+	toColumn: Orders.order_id
+
+relationship r2
+	fromColumn: OrderItems.product_id
+	toColumn: Products.product_id
+
+relationship r3
+	fromColumn: Payments.order_id
+	toColumn: Orders.order_id
+
+relationship r4
+	fromColumn: Refunds.order_id
+	toColumn: Orders.order_id
+
+relationship r5
+	fromColumn: Orders.ordered_at
+	toColumn: Date.Date
+
+relationship c83b403c-4804-4325-9bbd-af1601cf68bf
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Customers.created_at
+	toColumn: LocalDateTable_b495ccd5-6b67-4701-91e1-48cc17e7bf78.Date
+
+relationship 268ef908-c251-4617-9000-a823f1d6fe84
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Payments.paid_at
+	toColumn: LocalDateTable_b3e31619-4a0c-43a3-abbd-fd2c964c04fe.Date
+
+relationship 2a986b75-9419-460a-8da5-b4faabb385c7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Refunds.refunded_at
+	toColumn: LocalDateTable_f43cef0b-8997-450c-ac80-beeae63aedcf.Date
+

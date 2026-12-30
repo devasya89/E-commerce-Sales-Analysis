@@ -1,0 +1,60 @@
+table Refunds
+	lineageTag: 0036a640-7b39-479e-89ec-525acefffd58
+
+	column refund_id
+		dataType: string
+		lineageTag: 40a86f31-d979-4e01-a2f9-6881f7a4454c
+		summarizeBy: none
+		sourceColumn: refund_id
+
+	column payment_id
+		dataType: string
+		lineageTag: cc77da1f-7643-4650-9f50-3d921645f294
+		summarizeBy: none
+		sourceColumn: payment_id
+
+	column order_id
+		dataType: string
+		lineageTag: 43e951c6-6b5c-401d-a92f-ec52efe6b46b
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column refunded_at
+		dataType: dateTime
+		formatString: dd-MMM-yyyy
+		lineageTag: 7bd7a9ff-dd7a-4165-af9c-6bb1c34d4912
+		summarizeBy: none
+		sourceColumn: refunded_at
+
+		variation Variation
+			isDefault
+			relationship: 2a986b75-9419-460a-8da5-b4faabb385c7
+			defaultHierarchy: LocalDateTable_f43cef0b-8997-450c-ac80-beeae63aedcf.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column refund_reason
+		dataType: string
+		lineageTag: 9e21a2a4-8adc-45c6-b9cc-7202e4f69107
+		summarizeBy: none
+		sourceColumn: refund_reason
+
+	column amount
+		dataType: double
+		lineageTag: 327f19eb-a57a-43de-a9a7-d7d9a51ff129
+		summarizeBy: sum
+		sourceColumn: amount
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Refunds = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "refunds.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Head = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Trim = Table.TransformColumns(Head, {{"refunded_at", each Text.Start(_, 10), type text}}),
+					Typed = Table.TransformColumnTypes(Trim, {{"refund_id", type text}, {"payment_id", type text}, {"order_id", type text}, {"refunded_at", type date}, {"refund_reason", type text}, {"amount", type number}}, "en-US")
+				in
+					Typed
+
